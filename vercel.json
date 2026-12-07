@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "services": {
+    "web": {
+      "root": "web/",
+      "framework": "vite"
+    },
+    "server": {
+      "root": "server/",
+      "framework": "express"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "server"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ]
+}
