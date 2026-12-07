@@ -1,0 +1,33 @@
+name: iceback
+
+services:
+  app:
+    image: node:22
+    working_dir: /workspace
+    restart: on-failure
+    ports:
+      - "3000:3000"
+    volumes:
+      - "${BASE44_PROJECT_ROOT}:/workspace"
+      - iceback_node_modules:/workspace/node_modules
+      - iceback_data:/var/lib/iceback
+    environment:
+      - NODE_ENV=development
+      - ICEBACK_DATA_DIR=/var/lib/iceback
+      - API_PORT=3001
+      - BASE44_PREVIEW_MODE
+      - BASE44_PUBLIC_HOST_SUFFIX
+      - BASE44_SANDBOX_HOST_DOMAIN
+    env_file:
+      - /run/base44/app.env
+    command: ["sh", "-ec", "npm install --no-audit --no-fund && exec npm run dev"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 6s
+      retries: 12
+      start_period: 150s
+
+volumes:
+  iceback_node_modules:
+  iceback_data:
