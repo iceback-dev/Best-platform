@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { get, patch, money, dateLabel } from '../../lib/api';
 import { useToast, Spinner } from '../../lib/ui';
 import { IconShield, IconCheck, IconClose, IconRefresh } from '../../components/Icons';
+import AdminGrowth from './AdminGrowth';
 
 const TABS = [
-  ['overview', 'Overview'], ['users', 'Users'], ['listings', 'Listings'],
+  ['overview', 'Overview'], ['growth', 'Trust & ads'], ['users', 'Users'], ['listings', 'Listings'],
   ['orders', 'Orders'], ['tickets', 'Support'], ['plans', 'Plans & limits'], ['audit', 'Audit log'],
 ];
 
@@ -19,6 +20,7 @@ export default function Admin() {
       overview: '/admin/overview', users: '/admin/users', listings: '/admin/listings',
       orders: '/admin/orders', tickets: '/admin/tickets', plans: '/admin/plans', audit: '/admin/audit',
     }[which];
+    if (!path) return;
     try {
       const res = await get(path);
       setData((d) => ({ ...d, [which]: res }));
@@ -73,12 +75,16 @@ export default function Admin() {
               ['Orders', data.overview.orders], ['Confirmed revenue', money(data.overview.revenue)],
               ['Active subscriptions', data.overview.subscriptions], ['AI questions', data.overview.aiMessages],
               ['Open tickets', data.overview.openTickets], ['Payments pending', data.overview.pendingPayments],
+              ['Verifications pending', data.overview.pendingVerifications], ['Ads pending review', data.overview.pendingAds],
+              ['Ad payments pending', data.overview.pendingAdPayments], ['Open reports', data.overview.reports],
             ].map(([label, value]) => (
               <div key={label} className="card kpi"><span className="kpi-label">{label}</span><span className="kpi-value">{value}</span></div>
             ))}
           </div>
         )
       ) : null}
+
+      {tab === 'growth' ? <AdminGrowth /> : null}
 
       {tab === 'users' ? (
         !data.users ? <Spinner /> : (

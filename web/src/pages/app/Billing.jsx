@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react';
-import { get, post, money } from '../../lib/api';
+import { get, post, money, dateLabel } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useToast, Spinner } from '../../lib/ui';
 import { IconCheck, IconWallet, IconShield } from '../../components/Icons';
+
+const LIMIT_LABELS = [
+  ['customers', 'Customers'], ['products', 'Products'], ['invoices_month', 'Invoices / month'],
+  ['ai_month', 'AI questions / month'], ['posts_month', 'Social posts / month'],
+  ['creatives', 'Saved ad designs'], ['ads_active', 'Active ad campaigns'],
+  ['team', 'Team members'], ['workspaces', 'Workspaces'], ['storage_mb', 'Storage (MB)'],
+];
+const PAY_TONE = { confirmed: 'badge-ok', pending: 'badge-warn', rejected: 'badge-bad', refunded: 'badge-blue' };
 
 export default function Billing() {
   const { subscription, refresh } = useAuth();
@@ -10,8 +18,14 @@ export default function Billing() {
   const [plans, setPlans] = useState(null);
   const [period, setPeriod] = useState('month');
   const [busy, setBusy] = useState('');
+  const [payments, setPayments] = useState(null);
+  const [providers, setProviders] = useState([]);
 
-  useEffect(() => { get('/plans').then(setPlans).catch(() => setPlans([])); }, []);
+  useEffect(() => {
+    get('/plans').then(setPlans).catch(() => setPlans([]));
+    get('/payments').then(setPayments).catch(() => setPayments([]));
+    get('/payments/providers').then(setProviders).catch(() => setProviders([]));
+  }, []);
 
   const choose = async (plan) => {
     if (plan.is_enterprise) { window.location.href = '/contact'; return; }
@@ -71,6 +85,66 @@ export default function Billing() {
             </span>
           </div>
           <a href="tel:+263788377887" className="btn btn-ghost btn-block" style={{ marginTop: '0.7rem' }}>Pay by phone · +263 78 837 7887</a>
+        </div>
+      </div>
+
+      <div className="grid split-equal" style={{ alignItems: 'start' }}>
+        <div className="card">
+          <strong className="small">Your plan limits</strong>
+          <p className="tiny muted" style={{ marginTop: 2 }}>Exact limits for the {subscription.name} plan. Negative limits mean unlimited.</p>
+          <div className="grid grid-2" style={{ gap: '0.45rem 1rem', marginTop: '0.7rem' }}>
+            {LIMIT_LABELS.map(([key, label]) => {
+              const value = subscription.limits ? subscription.limits[key] : undefined;
+              return (
+                <div key={key} className="row-between small">
+                  <span className="muted">{label}</span>
+                  <span>{value === undefined || value < 0 ? 'Unlimited' : value}</span>
+                </div>
+              );
+            })}
+          </div>
+          {subscription.code === 'free' ? (
+            <p className="tiny muted" style={{ marginTop: '0.6rem' }}>
+              Free includes 30 social posts a month, 5 saved ad designs and 1 active ad campaign. Advertising packages add placements and budget.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="stack">
+          <div className="card">
+            <div className="row" style={{ gap: '0.5rem' }}><IconWallet width="16" height="16" /><strong className="small">Payment history</strong></div>
+            {payments === null ? <Spinner label="Loading payments" /> : payments.length ? (
+              <div className="stack" style={{ gap: '0.45rem', marginTop: '0.6rem' }}>
+                {payments.map((p) => (
+                  <div key={p.id} className="row-between" style={{ gap: '0.5rem' }}>
+                    <div>
+                      <div className="small mono">{p.reference}</div>
+                      <div className="tiny muted">{dateLabel(p.createdAt)} · {p.kind}</div>
+                    </div>
+                    <div className="row" style={{ gap: '0.4rem' }}>
+                      <span className="small">{money(p.amount)}</span>
+                      <span className={`badge ${PAY_TONE[p.status] || ''}`}>{p.status}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="small muted" style={{ marginTop: '0.5rem' }}>No payments yet. Choosing a paid plan creates a reference you can pay and have confirmed.</p>}
+          </div>
+
+          <div className="card">
+            <strong className="small">Payment integrations</strong>
+            <div className="stack" style={{ gap: '0.45rem', marginTop: '0.55rem' }}>
+              {providers.map((p) => (
+                <div key={p.code}>
+                  <div className="row-between">
+                    <span className="small">{p.name}</span>
+                    <span className={`badge ${p.connected ? 'badge-ok' : 'badge-bad'}`}>{p.connected ? 'CONNECTED' : 'NOT CONNECTED'}</span>
+                  </div>
+                  <div className="tiny muted">{p.note}</div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

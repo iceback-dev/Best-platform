@@ -4,6 +4,7 @@ import { get, post, money } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useToast, Modal } from '../lib/ui';
 import { IconSearch, IconStore, IconPlus, IconTrash, IconArrow, IconShield, IconCheck } from '../components/Icons';
+import AdSlot from '../components/AdSlot';
 
 const CART_KEY = 'iceback:cart';
 const SORTS = [['recent', 'Newest'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['rating', 'Top rated']];
@@ -110,6 +111,8 @@ export default function Marketplace() {
           </div>
         </div>
       </div>
+
+      <div className="container" style={{ marginBottom: '1rem' }}><AdSlot placement="marketplace" /></div>
 
       <section className="section-tight" style={{ paddingBottom: '4rem' }}>
         <div className="container">

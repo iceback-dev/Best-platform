@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   Wordmark, IconHome, IconUsers, IconBox, IconInvoice, IconChart, IconSpark, IconStore,
   IconWallet, IconShield, IconSearch, IconBell, IconUser, IconMenu, IconClose, IconSun,
-  IconMoon, IconBook,
+  IconMoon, IconBook, IconChat, IconMegaphone, IconImage, IconVerified,
 } from './Icons';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/ui';
@@ -24,8 +24,18 @@ const GROUPS = [
     title: 'Growth',
     links: [
       ['/app/ai', 'ICEBACK SMART AI', IconSpark],
+      ['/app/social', 'Social feed', IconChat],
       ['/app/marketplace', 'My marketplace', IconStore],
       ['/app/academy', 'Academy', IconBook],
+    ],
+  },
+  {
+    title: 'Marketing',
+    links: [
+      ['/app/profile', 'My profile', IconUser],
+      ['/app/ads', 'Advertising', IconMegaphone],
+      ['/app/studio', 'Ad studio', IconImage],
+      ['/app/verification', 'Verification', IconVerified],
     ],
   },
   {
@@ -33,7 +43,7 @@ const GROUPS = [
     links: [
       ['/app/billing', 'Billing & plan', IconWallet],
       ['/app/security', 'Security', IconShield],
-      ['/app/settings', 'Profile', IconUser],
+      ['/app/settings', 'Settings', IconUser],
     ],
   },
 ];

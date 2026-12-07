@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DIVISIONS, statusBadge, statusLabel } from '../data/divisions';
 import { BarChart } from '../components/Charts';
+import AdSlot from '../components/AdSlot';
 import { get, money } from '../lib/api';
 import {
   IconArrow, IconCheck, IconGlobe, IconMic, IconSpark, IconStore, IconUsers, IconBox,
@@ -98,6 +99,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <div className="container"><AdSlot placement="home" /></div>
 
       <section className="section-tight">
         <div className="container">

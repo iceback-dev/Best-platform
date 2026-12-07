@@ -8,12 +8,17 @@ const {
   attachUser, requireAuth, requireAdmin, activeCompany, companyFor, audit, setHttpsMode,
 } = require('./auth');
 const { detectLanguage, offlineReply, providerReply } = require('./ai');
+const { planLimits } = require('./plans');
+const { createPayment } = require('./payments');
+const social = require('./social');
+const ads = require('./ads');
+const adminGrowth = require('./admin-growth');
 
 seed();
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '3mb' }));
 app.use(attachUser);
 
 const api = express.Router();
@@ -25,17 +30,6 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 
 function publicUser(u) {
   return { id: u.id, name: u.name, email: u.email, role: u.role, phone: u.phone, country: u.country, avatarHue: u.avatar_hue };
-}
-
-function planLimits(companyId) {
-  const row = db
-    .prepare(
-      `SELECT p.code, p.name, p.limits_json, p.features_json, p.price_month, p.price_year, s.period, s.status, s.renews_at
-         FROM subscriptions s JOIN plans p ON p.id = s.plan_id WHERE s.company_id = ?`
-    )
-    .get(companyId);
-  if (!row) return { code: 'free', name: 'Free', limits: { customers: 50, products: 50, ai_day: 10 }, features: [] };
-  return { code: row.code, name: row.name, limits: JSON.parse(row.limits_json), features: JSON.parse(row.features_json), period: row.period, status: row.status, renewsAt: row.renews_at, priceMonth: row.price_month, priceYear: row.price_year };
 }
 
 function enforceLimit(companyId, key, table) {
@@ -103,6 +97,7 @@ api.post('/auth/register', (req, res) => {
   const userId = Number(db.prepare('INSERT INTO users (name, email, password_hash, role, country, avatar_hue) VALUES (?, ?, ?, ?, ?, ?)').run(name, email, hashPassword(password), 'user', str(req.body.country, 4) || 'ZW', 200 + Math.floor(Math.random() * 120)).lastInsertRowid);
   const companyId = Number(db.prepare('INSERT INTO companies (name, industry, currency, owner_id) VALUES (?, ?, ?, ?)').run(companyName, industry, 'USD', userId).lastInsertRowid);
   db.prepare('INSERT INTO memberships (company_id, user_id, role) VALUES (?, ?, ?)').run(companyId, userId, 'owner');
+  social.ensureProfile(userId, name);
   const free = db.prepare("SELECT id FROM plans WHERE code = 'free'").get();
   db.prepare("INSERT INTO subscriptions (company_id, plan_id, status, period, amount) VALUES (?, ?, 'active', 'month', 0)").run(companyId, free.id);
   db.prepare('INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)').run(userId, 'Welcome to ICEBACK', 'Your free workspace is ready. Add your first customer to get started.');
@@ -461,12 +456,17 @@ api.post('/app/subscription', requireAuth, requireCompany, (req, res) => {
   db.prepare('UPDATE subscriptions SET plan_id = ?, period = ?, amount = ?, status = ?, renews_at = ? WHERE company_id = ?').run(
     plan.id, period, amount, amount > 0 ? 'pending_payment' : 'active', renews, req.company.id
   );
+  let payment = null;
+  if (amount > 0) {
+    db.prepare("UPDATE payments SET status = 'rejected' WHERE entity = 'company' AND entity_id = ? AND kind = 'subscription' AND status = 'pending'").run(req.company.id);
+    payment = createPayment({ userId: req.user.id, kind: 'subscription', amount, entity: 'company', entityId: req.company.id, note: `${plan.name} (${period})` });
+  }
   audit(req.user.id, 'subscription.change', 'subscriptions', req.company.id, { plan: plan.code, period, amount });
   db.prepare('INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)').run(
     req.user.id, amount > 0 ? 'Plan change awaiting payment' : 'Plan updated',
-    amount > 0 ? `${plan.name} (${period}) is $${amount}. Payment is confirmed by an administrator — no card is charged automatically.` : `You are now on the ${plan.name} plan.`
+    amount > 0 ? `${plan.name} (${period}) is $${amount}. Pay with reference ${payment.reference} — an administrator confirms it and no card is charged automatically.` : `You are now on the ${plan.name} plan.`
   );
-  res.json({ ok: true, plan: plan.code, period, amount, status: amount > 0 ? 'pending_payment' : 'active' });
+  res.json({ ok: true, plan: plan.code, period, amount, status: amount > 0 ? 'pending_payment' : 'active', payment });
 });
 
 api.get('/app/search', requireAuth, requireCompany, (req, res) => {
@@ -614,6 +614,10 @@ api.get('/admin/overview', requireAdmin, (_req, res) => {
     aiMessages: one("SELECT COUNT(*) AS n FROM ai_messages WHERE role = 'user'"),
     openTickets: one("SELECT COUNT(*) AS n FROM tickets WHERE status = 'open'"),
     pendingPayments: one("SELECT COUNT(*) AS n FROM orders WHERE status = 'awaiting_payment'"),
+    pendingVerifications: one("SELECT COUNT(*) AS n FROM verifications WHERE status = 'pending'"),
+    pendingAds: one("SELECT COUNT(*) AS n FROM ad_campaigns WHERE status = 'pending'"),
+    pendingAdPayments: one("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'"),
+    reports: one("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"),
   });
 });
 
@@ -700,6 +704,10 @@ api.patch('/admin/plans/:code', requireAdmin, (req, res) => {
   audit(req.user.id, 'admin.plan.update', 'plans', plan.id, { limits });
   res.json({ ok: true });
 });
+
+api.use(social.router);
+api.use(ads.router);
+api.use(adminGrowth.router);
 
 api.use((req, res) => res.status(404).json({ error: `No API route for ${req.method} ${req.path}` }));
 

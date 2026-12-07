@@ -6,31 +6,31 @@ const PLANS = [
   {
     code: 'free', name: 'Free', price_month: 0, price_year: 0, sort: 1,
     tagline: 'Start free, forever.',
-    limits: { workspaces: 1, team: 1, customers: 50, products: 50, invoices_month: 10, ai_day: 10, ai_month: 300, storage_mb: 100 },
+    limits: { workspaces: 1, team: 1, customers: 50, products: 50, invoices_month: 10, ai_day: 10, ai_month: 300, storage_mb: 100, posts_month: 30, creatives: 5, ads_active: 1, verification_month: 1 },
     features: ['1 workspace', '50 customers', '50 products', '10 invoices a month', '10 AI questions a day', '100 MB storage', 'Basic dashboard and reports'],
   },
   {
     code: 'starter', name: 'Starter', price_month: 5, price_year: 50, sort: 2,
     tagline: 'For the hustler getting organised.',
-    limits: { workspaces: 1, team: 3, customers: 1000, products: 1000, invoices_month: 100, ai_day: 50, ai_month: 500, storage_mb: 2048 },
+    limits: { workspaces: 1, team: 3, customers: 1000, products: 1000, invoices_month: 100, ai_day: 50, ai_month: 500, storage_mb: 2048, posts_month: 300, creatives: 50, ads_active: 2, verification_month: 2 },
     features: ['3 team members', '1,000 customers', '1,000 products', '500 AI questions a month', '2 GB storage', 'Inventory, invoices, quotations', 'Basic marketing and monthly reports'],
   },
   {
     code: 'professional', name: 'Professional', price_month: 15, price_year: 150, sort: 3,
     tagline: 'For growing teams that sell every day.',
-    limits: { workspaces: 1, team: 10, customers: 10000, products: 10000, invoices_month: 1000, ai_day: 100, ai_month: 2000, storage_mb: 10240 },
+    limits: { workspaces: 1, team: 10, customers: 10000, products: 10000, invoices_month: 1000, ai_day: 100, ai_month: 2000, storage_mb: 10240, posts_month: 1000, creatives: 200, ads_active: 5, verification_month: 5 },
     features: ['10 team members', '10,000 customers and products', '2,000 AI questions a month', '10 GB storage', 'Advanced inventory, suppliers, projects', 'Marketing campaigns', 'Advanced reports and priority support'],
   },
   {
     code: 'unlimited', name: 'ICEBACK Unlimited', price_month: 30, price_year: 300, sort: 4,
     tagline: 'Multiple branches, payroll and automation.',
-    limits: { workspaces: 5, team: 30, customers: 50000, products: 50000, invoices_month: 5000, ai_day: 250, ai_month: 5000, storage_mb: 51200 },
+    limits: { workspaces: 5, team: 30, customers: 50000, products: 50000, invoices_month: 5000, ai_day: 250, ai_month: 5000, storage_mb: 51200, posts_month: 5000, creatives: 1000, ads_active: 20, verification_month: 20 },
     features: ['30 team members', '50,000 customers and products', '5,000 AI questions a month', '50 GB storage', 'Multiple branches', 'Advanced AI and payroll records', 'Business automation and advanced integrations'],
   },
   {
     code: 'enterprise', name: 'Enterprise', price_month: 0, price_year: 0, sort: 5, is_enterprise: 1,
     tagline: 'Custom capacity, custom support.',
-    limits: { workspaces: -1, team: -1, customers: -1, products: -1, invoices_month: -1, ai_day: -1, ai_month: -1, storage_mb: -1 },
+    limits: { workspaces: -1, team: -1, customers: -1, products: -1, invoices_month: -1, ai_day: -1, ai_month: -1, storage_mb: -1, posts_month: -1, creatives: -1, ads_active: -1, verification_month: -1 },
     features: ['Custom capacity and AI allowance', 'Multiple companies', 'API access and custom integrations', 'Advanced permissions', 'Dedicated onboarding and enterprise support'],
   },
 ];
@@ -45,6 +45,34 @@ const CATEGORIES = [
   ['software', 'Software', 'Digital'], ['websites', 'Websites', 'Digital'],
   ['business-services', 'Business services', 'Services'], ['professional-services', 'Professional services', 'Services'],
   ['freelance-services', 'Freelance services', 'Services'], ['jobs-gigs', 'Jobs & gigs', 'Services'],
+];
+
+const AD_PACKAGES = [
+  {
+    code: 'starter-ad', name: 'STARTER AD', price: 5, days: 7, sort: 1,
+    placements: ['feed'], campaign_limit: 1, creative_limit: 1, budget_max: 20, cpc: 0.05,
+    features: ['1 active campaign', '7 days', 'Content feed placement', '1 creative', 'Budget up to $20', 'Impressions, clicks and CTR'],
+  },
+  {
+    code: 'business-ad', name: 'BUSINESS AD', price: 15, days: 14, sort: 2,
+    placements: ['home', 'feed', 'marketplace'], campaign_limit: 2, creative_limit: 3, budget_max: 60, cpc: 0.08,
+    features: ['2 active campaigns', '14 days', 'Homepage, feed and marketplace', '3 creatives', 'Budget up to $60', 'Audience targeting and reports'],
+  },
+  {
+    code: 'professional-ad', name: 'PROFESSIONAL AD', price: 35, days: 30, sort: 3,
+    placements: ['home', 'app_home', 'feed', 'marketplace', 'directory'], campaign_limit: 5, creative_limit: 5, budget_max: 150, cpc: 0.1,
+    features: ['5 active campaigns', '30 days', 'App, directory and marketplace', '5 creatives', 'Budget up to $150', 'Full performance reports'],
+  },
+  {
+    code: 'premium-ad', name: 'PREMIUM AD', price: 75, days: 30, sort: 4,
+    placements: ['home', 'app_home', 'feed', 'marketplace', 'directory', 'category', 'search'], campaign_limit: 10, creative_limit: 10, budget_max: 400, cpc: 0.12,
+    features: ['10 active campaigns', '30 days', 'Category and sponsored search', '10 creatives', 'Budget up to $400', 'Priority review'],
+  },
+  {
+    code: 'enterprise-ad', name: 'ENTERPRISE AD', price: 200, days: 90, sort: 5,
+    placements: ['home', 'app_home', 'feed', 'marketplace', 'directory', 'category', 'search', 'ads_section'], campaign_limit: 25, creative_limit: 25, budget_max: 2000, cpc: 0.15,
+    features: ['25 active campaigns', '90 days', 'Every placement', '25 creatives', 'Budget up to $2,000', 'Dedicated campaign support'],
+  },
 ];
 
 const LISTINGS = [
@@ -94,6 +122,31 @@ function upsertPlans() {
   );
   for (const p of PLANS) {
     stmt.run(p.code, p.name, p.price_month, p.price_year, p.tagline, JSON.stringify(p.limits), JSON.stringify(p.features), p.sort, p.is_enterprise || 0);
+  }
+}
+
+function upsertAdPackages() {
+  const stmt = db.prepare(
+    `INSERT INTO ad_packages (code, name, price, days, placements_json, campaign_limit, creative_limit, budget_max, cpc, features_json, sort, active)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+     ON CONFLICT(code) DO UPDATE SET name=excluded.name, price=excluded.price, days=excluded.days,
+       placements_json=excluded.placements_json, campaign_limit=excluded.campaign_limit, creative_limit=excluded.creative_limit,
+       budget_max=excluded.budget_max, cpc=excluded.cpc, features_json=excluded.features_json, sort=excluded.sort`
+  );
+  for (const p of AD_PACKAGES) {
+    stmt.run(p.code, p.name, p.price, p.days, JSON.stringify(p.placements), p.campaign_limit, p.creative_limit, p.budget_max, p.cpc, JSON.stringify(p.features), p.sort);
+  }
+}
+
+/** Every existing account gets a social profile, including accounts created before this module. */
+function ensureProfiles() {
+  const users = db.prepare('SELECT u.id, u.name FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE p.user_id IS NULL').all();
+  for (const u of users) {
+    const base = String(u.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 18) || `user${u.id}`;
+    let username = base;
+    let i = 1;
+    while (db.prepare('SELECT 1 FROM profiles WHERE username = ?').get(username)) username = `${base}${++i}`.slice(0, 28);
+    db.prepare('INSERT INTO profiles (user_id, username, display_name) VALUES (?, ?, ?)').run(u.id, username, u.name || username);
   }
 }
 
@@ -240,8 +293,10 @@ function seedDemo() {
 function seed() {
   migrate();
   upsertPlans();
+  upsertAdPackages();
   upsertCategories();
   const result = seedDemo();
+  ensureProfiles();
   return result;
 }
 

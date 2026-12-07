@@ -17,6 +17,7 @@ import Help from './pages/Help';
 import About from './pages/About';
 import Jobs from './pages/Jobs';
 import Academy from './pages/Academy';
+import ProfilePublic from './pages/ProfilePublic';
 import NotFound from './pages/NotFound';
 
 import Dashboard from './pages/app/Dashboard';
@@ -31,6 +32,11 @@ import Settings from './pages/app/Settings';
 import Security from './pages/app/Security';
 import Admin from './pages/app/Admin';
 import AppAcademy from './pages/app/AppAcademy';
+import Profile from './pages/app/Profile';
+import Social from './pages/app/Social';
+import Verification from './pages/app/Verification';
+import Advertising from './pages/app/Advertising';
+import CreativeStudio from './pages/app/CreativeStudio';
 
 const P = ({ children }) => <PublicLayout>{children}</PublicLayout>;
 
@@ -67,6 +73,7 @@ export default function App() {
       <Route path="/terms" element={<P><Legal kind="terms" /></P>} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/u/:username" element={<P><ProfilePublic /></P>} />
 
       <Route path="/app" element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<Dashboard />} />
@@ -77,6 +84,11 @@ export default function App() {
         <Route path="ai" element={<SmartAI />} />
         <Route path="marketplace" element={<MyMarketplace />} />
         <Route path="academy" element={<AppAcademy />} />
+        <Route path="social" element={<Social />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="verification" element={<Verification />} />
+        <Route path="ads" element={<Advertising />} />
+        <Route path="studio" element={<CreativeStudio />} />
         <Route path="billing" element={<Billing />} />
         <Route path="settings" element={<Settings />} />
         <Route path="security" element={<Security />} />

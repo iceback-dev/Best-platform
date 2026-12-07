@@ -5,6 +5,7 @@ import { useAuth } from '../../lib/auth';
 import { BarChart } from '../../components/Charts';
 import { Spinner } from '../../lib/ui';
 import { IconUsers, IconBox, IconInvoice, IconChart, IconSpark, IconArrow, IconStore, IconWallet } from '../../components/Icons';
+import AdSlot from '../../components/AdSlot';
 
 const STATUS_TONE = { paid: 'badge-ok', sent: 'badge-blue', draft: '', overdue: 'badge-bad', cancelled: 'badge-warn' };
 
@@ -65,6 +66,8 @@ export default function Dashboard() {
           <span className="kpi-foot">Collected minus expenses</span>
         </div>
       </div>
+
+      <AdSlot placement="app_home" compact />
 
       <div className="grid" style={{ gridTemplateColumns: '1.5fr 1fr', alignItems: 'start' }}>
         <div className="card">
