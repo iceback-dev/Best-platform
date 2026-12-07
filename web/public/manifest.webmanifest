@@ -1,0 +1,17 @@
+{
+  "name": "ICEBACK TECHNOLOGIES",
+  "short_name": "ICEBACK",
+  "description": "Technology that moves businesses forward. Business cloud, marketplace, AI, jobs and digital services.",
+  "start_url": "/app/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070a14",
+  "theme_color": "#070a14",
+  "categories": ["business", "productivity", "shopping"],
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

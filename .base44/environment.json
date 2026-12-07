@@ -1,0 +1,28 @@
+{
+  "previewPort": 3000,
+  "healthPath": "/api/health",
+  "startCommand": "docker compose -f docker-compose.base44.yml up -d --build",
+  "secrets": [
+    {
+      "name": "SESSION_SECRET",
+      "description": "Signs the session cookie. Required at boot.",
+      "requiredAtBoot": true,
+      "generatedForDevelopment": true
+    },
+    {
+      "name": "OPENAI_API_KEY",
+      "description": "ICEBACK SMART AI provider key (OpenAI-compatible chat completions). Without it the assistant reports NOT CONNECTED.",
+      "requiredAtBoot": false
+    },
+    {
+      "name": "STRIPE_SECRET_KEY",
+      "description": "Card checkout for subscriptions, ads and marketplace orders. Without it payments are recorded manually and verified by an administrator.",
+      "requiredAtBoot": false
+    },
+    {
+      "name": "STRIPE_WEBHOOK_SECRET",
+      "description": "Verifies Stripe webhook callbacks so paid checkouts activate automatically.",
+      "requiredAtBoot": false
+    }
+  ]
+}
